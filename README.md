@@ -1,256 +1,106 @@
-# Streamline Logistics Dashboard Project
-
-## Table of Contents
-- [Project Overview](#project-overview)
-- [Business Introduction](#business-introduction)
-- [Business Problem](#business-problem)
-- [Rationale for the Project](#rationale-for-the-project)
-- [Aim of Project](#aim-of-project)
-- [Data Sources](#data-sources)
-- [Tools Used](#tools-used)
-- [Data Cleaning & Preparation](#data-cleaning--preparation)
-- [Exploratory Data Analysis](#exploratory-data-analysis)
-- [Data Analysis](#data-analysis)
-- [Results / Findings](#results--findings)
-- [Recommendations](#recommendations)
-- [Limitations](#limitations)
-- [References](#references)
-
----
-
-## Project Overview
-This project focuses on diagnosing operational inefficiencies within **Streamline Logistics Solutions** and developing a fully interactive **Excel dashboard** to monitor order fulfilment performance.  
-The project leverages real-world delivery data to analyse backlogs, delays, driver performance, city-level metrics, and customer feedback.
-
-**Goal:** Reduce operational bottlenecks, enhance customer satisfaction, and provide leadership with real-time performance visibility.
-
----
-
-## Business Introduction
-Streamline Logistics Solutions is a leading logistics company with over two decades of nationwide delivery operations. Renowned for reliability and swift delivery, the company has maintained strong customer trust over the years.
-
-However, operational inefficiencies, particularly in routing and resource allocation, have resulted in order backlogs, delayed deliveries, and increased costs.  
-This project aims to address these challenges through a **data-driven strategy**.
-
----
-
-## Business Problem
-The organisation is facing four major challenges:
-
-1. **Mounting Order Backlogs**  
-   Inefficient routing has increased pending orders, threatening delivery timelines.
-
-2. **Visibility Gap**  
-   Customers lack real-time updates on order progress.
-
-3. **Customer Frustration**  
-   Rising complaints due to delays and poor communication.
-
-4. **Escalating Costs**  
-   Overtime and expedited shipping are increasing operational expenses.
-
----
-
-## Rationale for the Project
-Order fulfilment involves inventory management, order processing, picking, packing, and shipping. Delays or inefficiencies impact customer satisfaction and revenue.
-
-The project aims to:
-- Improve delivery timelines and communication  
-- Reduce waste and operational costs  
-- Optimise resource allocation through data  
-- Maintain Streamline Logistics' reputation for reliability  
-
----
+# Order Fulfilment Optimization: Logistics Operational Performance
 
-## Aim of Project
-The primary objectives of the dashboard project include:
-- Efficient allocation of delivery resources  
-- Real-time monitoring of order progress  
-- Early detection of potential delays  
-- Reduction of backlogs and operational expenses  
-- Increasing customer satisfaction through transparency  
+An operational analytics engagement on 1,500 delivery orders over eight days, built to answer a simple question: where is fulfilment actually breaking down, and what should be fixed first? The analysis found that the measurement system itself needs validation before performance conclusions can be trusted, so the recommendation is to measure first, then pilot.
 
----
+## Business problem
 
-## Data Sources
-A single dataset was used for this case study, containing:
-- Order ID – Unique order identifier  
-- Delivery Address  
-- Order Timestamp  
-- Order Status (In Progress / Completed)  
-- Driver ID  
-- Vehicle Info  
-- Current Location  
-- Delivery Time (in minutes)  
-- Delays (in minutes)  
+Leadership needed visibility into order backlogs, recorded delays, and customer feedback across routes, cities, and delivery types. The risk was acting on dashboard numbers whose underlying event definitions had never been validated.
 
----
+## Data and grain
 
-## Tools Used
-- **Excel** – Data cleaning & dashboard creation  
-- **SQL Server** – Data analysis  
+- **Period:** 1–8 September 2023
+- **Grain:** one row per order
+- **Volume:** 1,500 orders
+- **Status snapshot:** 733 completed (48.87%) and 767 outstanding at the time of the extract
 
-*(Excel was used for the final dashboard in this project)*
+The outstanding count is a status snapshot, not a count of SLA breaches. No promised delivery timestamps were available to establish lateness against a commitment.
 
----
+## Tools
 
-## Data Cleaning & Preparation
-Tasks performed include:
-- Data formatting and inspection  
-- Removal of inconsistencies  
-- Standardisation of timestamps  
-- Handling missing values  
-- Extracting date/time components for analysis  
-- Creating calculated fields for delay metrics  
+- **Excel:** operational dashboard and scenario model
+- **SQL:** audit queries, KPI definitions, and validation checks
 
----
+## Method and definitions
 
-## Exploratory Data Analysis
-Key business questions explored:
-- How many orders are currently backlogged?  
-- What is the average delivery delay?  
-- Which cities and routes have the highest delays?  
-- What is the distribution of customer feedback?  
-- What proportion of orders use Expedited Rules vs Custom?  
+- Reconciled order status, tracking events, and feedback fields before calculating KPIs.
+- Defined recorded delay only for completed orders, since outstanding orders have no completion time.
+- Checked tracking-event consistency and feedback semantics as data-quality gates before segment comparisons.
+- Compared routes and delivery types descriptively; no causal model was fitted on eight days of data.
+- Built an illustrative commercial scenario in Excel with explicit assumptions, kept separate from measured results.
 
----
+## Key findings
 
-## Data Analysis
-Example SQL snippet:
+| Measure | Result | Denominator / definition |
+| --- | ---: | --- |
+| Orders analysed | 1,500 | All orders, 1–8 Sep 2023 |
+| Completed | 733 (48.87%) | Share of all orders |
+| Outstanding | 767 | Status snapshot, not SLA breaches |
+| Mean recorded delay | 14.09 minutes | Completed orders only; 172.1 hours in total |
+| Tracking conflicts | 92.53% | Orders with conflicting tracking events |
+| Negative feedback | 36.70% | Recorded feedback share; semantics unvalidated |
+| Route 4 mean recorded delay | 14.88 minutes | Completed orders on Route 4 |
+| Expedited mean recorded delay | 14.86 minutes | Completed expedited orders |
 
-```sql
-SELECT 
-    DriverID,
-    AVG(DelayMinutes) AS AvgDelay
-FROM Delivery_data
-GROUP BY DriverID
-ORDER BY AvgDelay DESC;
-```
----
+- The headline issue is measurement quality: with 92.53% of orders showing tracking conflicts, event definitions and timestamps must be validated before delay or backlog figures can drive operational decisions.
+- Route 4 and expedited orders show the highest mean recorded delays, but the differences are descriptive. No statistically demonstrated causes were identified.
+- Negative feedback at 36.70% cannot yet be read as a satisfaction rate until the feedback field's meaning and coverage are confirmed.
 
-## Results / Findings
-**Driver Performance:**  
-![Driver Performance](https://github.com/WittyJerry/Order-Fulfilment-Optimization-Streamline-Logistics-Solutions/blob/main/Logistics%20Dashboard%201.png)
+## Dashboard
 
-**Delivery Performance:**  
-![Delivery Performance](https://github.com/WittyJerry/Order-Fulfilment-Optimization-Streamline-Logistics-Solutions/blob/main/Logistics%20Dashboard%202.png)
+![Logistics dashboard, delivery operations KPIs, order-date and route analysis](Logistics_Dashboard_Updated.png)
 
-<details>
-<summary>📌 Delivery Performance</summary>
-
-- **Total Orders:** 1,500  
-- **Completed:** 733  
-- **In Progress:** 767  
-- **Backlog Rate:** 51.31% → *critical bottleneck*  
-
-</details>
-
-<details>
-<summary>📌 Delivery Timing</summary>
-
-- **Average Delivery Time:** 151.77 mins  
-- **Average Delay:** 14.51 mins  
-- **Peak Delays:** Between 10 AM – 2 PM  
-
-</details>
-
-<details>
-<summary>📌 Driver Performance</summary>
-
-- Consistently high delays: **D86, D44, D29**  
-- All drivers show avg delays between **14.1–14.8 mins**  
-
-</details>
-
-<details>
-<summary>📌 Vehicle Performance</summary>
-
-- **Van A:** Best performer → 14.15 mins  
-- **Bike C:** Least efficient  
-
-</details>
-
-<details>
-<summary>📌 Route Analysis</summary>
-
-- **Best Route:** Route 5 — 13.69 mins delay  
-- **Worst Routes:** Routes 1–3  
-
-</details>
-
-<details>
-<summary>📌 City Analysis</summary>
-
-- **City E:** Highest delays (15.29 mins)  
-- **City D:** Most efficient (14.09 mins)  
-
-</details>
-
-<details>
-<summary>📌 Backlog Counts</summary>
-
-**Top Cities:**
-- City B: 105  
-- City D: 95  
-- City A: 90  
-
-**Top Routes:**
-- Route 5: 105  
-- Route 3: 95  
-- Route 1: 90  
-
-</details>
-
-<details>
-<summary>📌 Customer Feedback</summary>
-
-- Negative: 40%  
-- Neutral: 28%  
-- Positive: 32%  
-- Negative deliveries = highest delays (**15.8 mins**)  
-
-</details>
-
-<details>
-<summary>📅 Day-of-Week Trends</summary>
-
-- **Highest delays:** Wednesday (15.5 mins)  
-- **Lowest delays:** Sunday (13.5 mins)  
-
-</details>
-
-<details>
-<summary>🔍 Additional Observations</summary>
-
-- Expedited rules have higher delays, contradicting their purpose  
-- Zone performance varies significantly  
-- 45 drivers across 5 key locations  
-
-</details>
-
----
+The Excel operational dashboard tracks order status, recorded delay, and segment performance for day-to-day monitoring, backed by the SQL audit package for KPI definitions and checks.
 
 ## Recommendations
-- Reassign or retrain underperforming drivers  
-- Redesign routing logic for high-delay routes  
-- Reevaluate expedited delivery procedures  
-- Enhance communication in high-delay zones  
-- Promote high-performing vehicles (e.g., Van A)  
-- Launch customer feedback improvement initiatives  
-- Introduce real-time delivery tracking  
 
----
+1. **Days 1–30, validate measurement:** confirm tracking-event definitions, promised versus actual timestamps, and feedback-field semantics.
+2. **Days 31–60, pilot separately:** run distinct standard/custom and expedited pilots with comparison groups and guardrail metrics.
+3. **Days 61–90, review before scaling:** COO/CFO review of pilot evidence before any wider rollout.
 
-## Limitations
-- Some records with zero delivery time or missing timestamps were removed  
-- Driver‒city mapping contained inconsistencies  
-- Feedback categorisation required re-classification  
-- Lack of external factors data (traffic, weather) may affect accuracy  
+## Illustrative scenario
 
----
+A base-case scenario in the Excel model estimates a net cash benefit of CAD $5,647, 117.6% ROI, and 4.16-month payback under stated assumptions. This is an illustrative scenario, not a forecast. Eight days of data cannot support annual extrapolation.
 
-## References
-- Excel documentation  
-- SQL Server documentation  
-- Logistics best-practice articles  
-- Stack Overflow  
+## Limitations and what was not claimed
+
+- Eight-day window only; no seasonality or trend claims.
+- Outstanding orders are a snapshot, not SLA breaches; recorded delay is not SLA lateness.
+- No causal claims about routes, drivers, cities, or delivery types.
+- No realized savings or rollout outcomes are claimed; the commercial figures are scenario assumptions.
+- Feedback and tracking fields require semantic validation before use as performance measures.
+
+## Definitions used
+
+| Term | Definition in this project |
+| --- | --- |
+| Completed order | Order with a completed status in the extract |
+| Outstanding order | Order not completed at extract time; not an SLA breach |
+| Recorded delay | Delay value recorded for completed orders only |
+| Tracking conflict | Order whose tracking events are mutually inconsistent |
+| Negative feedback | Feedback field recorded as negative; meaning unvalidated |
+
+## Data-quality checks
+
+- Row-count reconciliation from extract to dashboard and SQL outputs.
+- Status distribution check: 733 completed and 767 outstanding sum to 1,500.
+- Tracking-event consistency audit, which produced the 92.53% conflict rate.
+- Feedback coverage and semantics review before any satisfaction reporting.
+- Segment denominators stated for every rate, so small slices are visible.
+
+## Deliverables
+
+- Excel operational dashboard and scenario model.
+- SQL audit package with KPI queries and validation checks.
+- Executive decision brief with the measure-first, then-pilot recommendation.
+- Analytics engagement report with methods, findings, and limitations.
+
+## How to read these results
+
+Read the delay and feedback figures as recorded values under unvalidated definitions, not as confirmed operational performance. The decision value of the project is the sequence it establishes: validate events and timestamps, pilot changes with comparison groups, then scale only on evidence that survives the guardrails.
+
+## About the analyst
+
+Jerry Olatoyan is a Calgary-based Data Analyst working in business intelligence, data quality, and CRM data operations.
+
+- Portfolio: https://muse.ai/s/portfolio-site-draft-xyy6xsxt8xqsxwxdxe/JoCuYwDDkEH7FG0NFGWdayDLFXtpympDScpN1r6nqTI
+- LinkedIn: https://www.linkedin.com/in/jerry-olatoyan/
