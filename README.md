@@ -47,7 +47,9 @@ The outstanding count is a status snapshot, not a count of SLA breaches. No prom
 
 ## Dashboard
 
-![Logistics dashboard, delivery operations KPIs, order-date and route analysis](Logistics_Dashboard_Updated.png)
+![Logistics dashboard view 1, order status, recorded delay and segment performance](Logistics_View_1_Updated.png)
+
+![Logistics dashboard view 2, outstanding orders, feedback and delay patterns](Logistics_View_2_Updated.png)
 
 The Excel operational dashboard tracks order status, recorded delay, and segment performance for day-to-day monitoring, backed by the SQL audit package for KPI definitions and checks.
 
